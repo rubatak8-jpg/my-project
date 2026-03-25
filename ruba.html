@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Fashion Ruba - Deluxe Studio 🌸👗</title>
+<style>
+    :root {
+        --pink-light: #ffafcc;
+        --pink-medium: #ffc8dd;
+        --purple-soft: #cdb4db;
+        --accent-rose: #cc0066;
+        --glass: rgba(255, 255, 255, 0.4);
+    }
+
+    body { 
+        margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; height: 100vh; overflow: hidden;
+        background: linear-gradient(135deg, var(--pink-light), var(--pink-medium), var(--purple-soft));
+        background-image: url('https://www.transparenttextures.com/patterns/flowers.png'); 
+        background-attachment: fixed;
+    }
+
+    .screen { display: none; flex-direction: column; justify-content: center; align-items: center; height: 100vh; position: relative; }
+    .active { display: flex; }
+
+    h1 { color: white; font-size: 55px; text-shadow: 2px 4px 8px rgba(204, 0, 102, 0.3); margin-bottom: 20px; font-weight: 900; }
+
+    /* أزرار الرفع الدائرية */
+    .upload-btn { 
+        width: 125px; height: 125px; border-radius: 50%; border: 3px solid white;
+        background: var(--glass); color: #cc0066; cursor: pointer;
+        position: absolute; transition: 0.4s; font-size: 20px; font-weight: bold;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        backdrop-filter: blur(5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .upload-btn:hover { background: white; transform: scale(1.1) rotate(5deg); color: var(--accent-rose); }
+    .uploaded { background: var(--accent-rose) !important; color: white !important; border-color: white !important; }
+
+    /* زر الأكشن الرئيسي */
+    .main-btn { 
+        padding: 15px 45px; font-size: 22px; background: white; color: var(--accent-rose); 
+        border: none; border-radius: 50px; cursor: pointer; transition: 0.3s; font-weight: bold;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1); z-index: 10;
+    }
+    .main-btn:hover { background: var(--accent-rose); color: white; transform: translateY(-5px); }
+
+    /* شبكة النتائج - تم تحديثها لـ 8 قطع (2x4 أو حسب العدد) */
+    #items { 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr); 
+        gap: 20px; 
+        width: 90%; 
+        max-width: 1100px;
+        overflow-y: auto; /* للسماح بالتمرير إذا زادت القطع */
+        max-height: 70vh;
+        padding: 20px;
+    }
+    
+    /* تحسين شكل السكرول بار */
+    #items::-webkit-scrollbar { width: 8px; }
+    #items::-webkit-scrollbar-thumb { background-color: var(--pink-light); border-radius: 10px; }
+
+    .item { 
+        background: rgba(255, 255, 255, 0.85); padding: 25px; border-radius: 25px;
+        border: 2px solid white; text-align: center; backdrop-filter: blur(10px);
+        box-shadow: 0 10px 25px rgba(204,0,102,0.1); transition: 0.3s;
+    }
+    .item:hover { transform: translateY(-5px); border-color: var(--pink-light); }
+    .item strong { color: var(--accent-rose); font-size: 24px; display: block; margin-bottom: 8px; }
+
+    /* صندوق اختيار اللغة */
+    .lang-container { position: absolute; top: 20px; left: 20px; background: white; padding: 10px 20px; border-radius: 30px; z-index: 1000; border: 2px solid var(--pink-light); }
+    select { border: none; outline: none; font-weight: bold; cursor: pointer; color: var(--accent-rose); font-size: 16px; background: transparent; }
+</style>
+</head>
+<body>
+
+<div class="lang-container">
+    🌸 <select id="langSelect" onchange="updateLanguage(this.value)">
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+      <option value="zh">中文</option>
+      <option value="ko">한국어</option>
+    </select>
+</div>
+
+<div id="screen1" class="screen active">
+  <h1>✨ Fashion Ruba ✨</h1>
+  <button class="main-btn" onclick="go(2)" id="startBtn">ابدأ التصميم</button>
+</div>
+
+<div id="screen2" class="screen">
+  <input type="file" hidden id="top" onchange="mark(this,'topBtn')">
+  <button id="topBtn" class="upload-btn">👚<br>Top</button>
+  
+  <input type="file" hidden id="jacket" onchange="mark(this,'jacketBtn')">
+  <button id="jacketBtn" class="upload-btn">🧥<br>Jacket</button>
+  
+  <input type="file" hidden id="dress" onchange="mark(this,'dressBtn')">
+  <button id="dressBtn" class="upload-btn">👗<br>Dress</button>
+  
+  <input type="file" hidden id="pants" onchange="mark(this,'pantsBtn')">
+  <button id="pantsBtn" class="upload-btn">👖<br>Pants</button>
+  
+  <input type="file" hidden id="hijab" onchange="mark(this,'hijabBtn')">
+  <button id="hijabBtn" class="upload-btn">🧕<br>Hijab</button>
+  
+  <input type="file" hidden id="accessories" onchange="mark(this,'accessoriesBtn')">
+  <button id="accessoriesBtn" class="upload-btn">💍<br>Accessory</button>
+  
+  <input type="file" hidden id="bag" onchange="mark(this,'bagBtn')">
+  <button id="bagBtn" class="upload-btn">👜<br>Bag</button>
+  
+  <input type="file" hidden id="shoes" onchange="mark(this,'shoesBtn')">
+  <button id="shoesBtn" class="upload-btn">👢<br>Shoes</button>
+  
+  <button class="main-btn" style="position: absolute; bottom: 5%;" onclick="check()" id="checkBtn">تحليل اللوك 💅</button>
+</div>
+
+<div id="screen3" class="screen">
+  <h2 id="resultTitle" style="color:white; margin-bottom:15px; text-shadow: 1px 1px 5px rgba(0,0,0,0.2);">لوحة التنسيق</h2>
+  <div id="items"></div>
+  <button class="main-btn" style="margin-top: 15px;" onclick="go(2)" id="backBtn">عودة</button>
+</div>
+
+<script>
+let lang="ar";
+const t={
+  en:{start:"Start Design",check:"Analyze Look",result:"Mood Board",back:"Go Back",match:"Elegant color! Very chic.",suggest:"Suggested shades:",fabric:"Best Fabric/Material:"},
+  ar:{start:"ابدأ التصميم",check:"تحليل اللوك",result:"لوحة التنسيق",back:"عودة",match:"تناسق مذهل! أنيق جداً.",suggest:"ألوان مقترحة تناسبك:",fabric:"أفضل خامة لهذه القطعة:"},
+  fr:{start:"Démarrer",check:"Analyser",result:"Tableau",back:"Retour",match:"Couleur géniale!",suggest:"Nuances suggérées:",fabric:"Meilleure matière:"},
+  es:{start:"Comenzar",check:"Analizar",result:"Resultado",back:"Volver",match:"¡Color increíble!",suggest:"Tonos sugeridos:",fabric:"Mejor material:"},
+  zh:{start:"开始设计",check:"分析搭配",result:"搭配面板",back:"返回",match:"颜色太棒了！",suggest:"建议色调：",fabric:"推荐面料/材质："},
+  ko:{start:"디자인 시작",check:"코디 분석",result:"코디 보드",back:"뒤로 가기",match:"멋진 색상이에요!",suggest:"추천 색상:",fabric:"추천 원단/재질:"}
+};
+
+// تم تحديث البيانات لتشمل الفستان والاكسسوارات مع ألوان وأقمشة منطقية
+const itemsData = [
+    {id:"top", name:{en:"Top",ar:"بلوزة/توب",fr:"Haut",es:"Top",zh:"上衣",ko:"상의"}, colors:["Pink", "Nude", "Baby Blue", "Lavender"], fabrics:["Silk (حرير)", "Cotton (قطن ناعم)", "Satin (ساتان)"]},
+    {id:"jacket", name:{en:"Jacket",ar:"جاكيت",fr:"Veste",es:"Chaqueta",zh:"夹克",ko:"재킷"}, colors:["Beige", "Camel", "Off-white", "Grey"], fabrics:["Wool (صوف خفيف)", "Linen (كتان)", "Leather (جلد)"]},
+    {id:"dress", name:{en:"Dress",ar:"فستان",fr:"Robe",es:"Vestido",zh:"连衣裙",ko:"드레스"}, colors:["Emerald Green", "Burgundy", "Navy Blue", "Soft Pink"], fabrics:["Crepe (كريب فخم)", "Chiffon (شيفون حرير)", "Velvet (مخمل)"]},
+    {id:"pants", name:{en:"Pants",ar:"بنطلون",fr:"Pantalon",es:"Pantalones",zh:"裤子",ko:"바지"}, colors:["Navy Blue", "Black", "Brown", "White"], fabrics:["Denim (جينز)", "Gabardine (جابردين)", "Crepe (كريب)"]},
+    {id:"hijab", name:{en:"Hijab",ar:"حجاب",fr:"Hijab",es:"Hiyab",zh:"头巾",ko:"히جاب"}, colors:["Rose-gold", "Mocha", "Mauve", "Pearl"], fabrics:["Chiffon (شيفونجورجيت)", "Medina Silk (حرير المدينة)", "Jersey (جيرسي ناعم)"]},
+    {id:"accessories", name:{en:"Accessory",ar:"اكسسوار",fr:"Accessoire",es:"Accesorio",zh:"配饰",ko:"액세서리"}, colors:["Gold", "Silver", "Rose-Gold", "Pearl White"], fabrics:["Sterling Silver (فضة إسترليني)", "Gold Plated (مطل ذهب)", "Pearls (لؤلؤ طبيعي)"]},
+    {id:"bag", name:{en:"Bag",ar:"حقيبة",fr:"Sac",es:"Bolso",zh:"包",ko:"가방"}, colors:["Tan", "Cream", "Burgundy", "Gold"], fabrics:["Natural Leather (جلد طبيعي)", "Suede (شمواه)"]},
+    {id:"shoes", name:{en:"Shoes",ar:"حذاء",fr:"Chaussures",es:"Zapatos",zh:"鞋子",ko:"신발"}, colors:["Nude", "White", "Silver", "Black"], fabrics:["Soft Leather (جلد ناعم)", "Velvet (مخمل)"]}
+];
+
+function updateLanguage(l){
+  lang = l;
+  document.getElementById("startBtn").innerText=t[lang].start;
+  document.getElementById("checkBtn").innerText=t[lang].check;
+  document.getElementById("resultTitle").innerText=t[lang].result;
+  document.getElementById("backBtn").innerText=t[lang].back;
+  if(document.getElementById("screen3").classList.contains("active")) renderResults();
+}
+
+function go(n){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen"+n).classList.add("active");
+  if(n==2) setupPositions();
+}
+
+function mark(input,id){ 
+  if(input.files.length>0) document.getElementById(id).classList.add("uploaded"); 
+}
+
+function renderResults(){
+  let itemsBox=document.getElementById("items");
+  itemsBox.innerHTML="";
+
+  itemsData.forEach(item=>{
+    let input=document.getElementById(item.id);
+    if(input.files.length === 0) return; // عرض القطع المرفوعة فقط لتنظيم الشكل
+
+    let div=document.createElement("div");
+    div.classList.add("item");
+
+    let randomColor = item.colors[Math.floor(Math.random() * item.colors.length)];
+    let randomFabric = item.fabrics[Math.floor(Math.random() * item.fabrics.length)];
+
+    div.innerHTML=`
+      <strong>${item.name[lang]}</strong>
+      <p style="font-size:14px; color:#444;">✨ ${t[lang].match}</p>
+      <p style="font-size:13px; color:#777;">🎨 ${t[lang].suggest} <b>${randomColor}</b></p>
+      <div style="color:var(--accent-rose); font-size:12px; margin-top:10px; border-top: 1px solid #eee; padding-top:5px;">
+        💎 ${t[lang].fabric}<br><b>${randomFabric}</b>
+      </div>
+    `;
+    itemsBox.appendChild(div);
+  });
+}
+
+function check(){
+  go(3);
+  renderResults();
+}
+
+// تحديث التوزيع العشوائي ليشمل الـ 8 قطع بشكل متناسق
+function setupPositions(){
+  let ids=["topBtn","jacketBtn","dressBtn","pantsBtn","hijabBtn","accessoriesBtn","bagBtn","shoesBtn"];
+  let pos=[
+    {t:"12%",l:"10%"}, {t:"12%",l:"40%"}, {t:"12%",l:"70%"}, 
+    {t:"38%",l:"15%"}, {t:"38%",l:"65%"}, 
+    {t:"65%",l:"10%"}, {t:"65%",l:"40%"}, {t:"65%",l:"70%"}
+  ];
+  ids.forEach((id,i)=>{
+    let btn=document.getElementById(id);
+    btn.style.top=pos[i].t; btn.style.left=pos[i].l;
+    btn.onclick=()=>document.getElementById(id.replace("Btn","")).click();
+  });
+}
+
+setupPositions();
+updateLanguage("ar");
+</script>
+</body>
+</html>
